@@ -71,6 +71,9 @@ h2{font-size:14px;color:var(--g);margin:16px 4px 6px;font-weight:700}
 .bar small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
 .bar b{font-size:16px;line-height:1.3}
 .bar .btn{min-height:40px;font-size:15px;padding:0 14px;flex:none}
+.bacts{display:flex;gap:6px;flex:none}
+#bardel{background:var(--card);color:var(--warn)}
+#bardel.sure{background:var(--warn);color:#fff}
 nav{display:flex}
 nav button{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--mut);font-weight:600;white-space:nowrap}
 nav button[aria-current=page]{color:var(--g)}
@@ -159,7 +162,7 @@ textarea{width:100%;min-height:150px;border:1.5px solid var(--line);border-radiu
 </main>
 </div>
 
-<div class="dock" id="dock"><div><div class="bar" id="bar" hidden><div><small id="barl"></small><b id="barv"></b></div><button class="btn" id="barb">להשוואה</button></div>
+<div class="dock" id="dock"><div><div class="bar" id="bar" hidden><div><small id="barl"></small><b id="barv"></b></div><span class="bacts"><button class="btn ghost" id="bardel" hidden>מחיקה</button><button class="btn" id="barb">להשוואה</button></span></div>
 
 <nav>
 <button data-v="list" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>רשימה</button>
@@ -311,7 +314,7 @@ function analyse(list){
 /* ---------- render ---------- */
 function render(){
   const nNeed=items.filter(i=>!i.cart).length,nCart=items.filter(i=>i.cart).length,nDone=items.filter(i=>i.cart&&i.done).length;
-  $('#ttl').textContent={list:mode==='shop'?'בקנייה':'מה חסר בבית',rec:'הקבלות שלי',cmp:'איפה הכי זול?'}[view];
+  $('#ttl').textContent={list:mode==='shop'?'רשימת קניות':'מה חסר בבית',rec:'הקבלות שלי',cmp:'איפה הכי זול?'}[view];
   $('#sub').textContent=view==='list'?(mode==='shop'?(nCart?`בקנייה: ${nDone} מתוך ${nCart} בעגלה`:'אין קנייה פעילה'):(nNeed?`${nNeed} דברים חסרים בבית`:'רשימה משותפת לבית')):view==='rec'?`${receipts.length} קבלות שמורות`:'השוואת הרשימה שלך לפי הקבלות';
   for(const b of document.querySelectorAll('nav button'))b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   $('#v-list').hidden=view!=='list';$('#v-rec').hidden=view!=='rec';$('#v-cmp').hidden=view!=='cmp';
@@ -320,7 +323,7 @@ function render(){
 }
 function thumb(it){return `<button class="th" data-photo="${esc(it.id)}" aria-label="הוספת תמונה ל${esc(it.name)}">${it.img?`<img alt="" src="${esc(it.img)}">`:esc(it.emoji||'🛒')}<span class="cam">${ICON.cam}</span></button>`}
 function activeList(){const c=items.filter(i=>i.cart);if(c.length)return c.filter(i=>!i.done).length?c.filter(i=>!i.done):c;const sl=items.filter(i=>i.sel);return sl.length?sl:items}
-function seg(){const nN=items.filter(i=>!i.cart).length,nC=items.filter(i=>i.cart).length;return `<div class="seg" role="group" aria-label="תצוגה"><button data-mode="need" aria-pressed="${mode==='need'}">מה חסר <span>(${nN})</span></button><button data-mode="shop" aria-pressed="${mode==='shop'}">בקנייה <span>(${nC})</span></button></div>`}
+function seg(){const nN=items.filter(i=>!i.cart).length,nC=items.filter(i=>i.cart).length;return `<div class="seg" role="group" aria-label="תצוגה"><button data-mode="need" aria-pressed="${mode==='need'}">מה חסר <span>(${nN})</span></button><button data-mode="shop" aria-pressed="${mode==='shop'}">רשימת קניות <span>(${nC})</span></button></div>`}
 function renderList(){
   const a=analyse(activeList());
   const have=new Set(items.map(i=>norm(i.name)));const cnt={};
@@ -365,7 +368,8 @@ function renderBar(){
   const a=analyse(activeList());const bar=$('#bar');
   if(view==='cmp'||!items.length){bar.hidden=true;return}
   const nSel=items.filter(i=>!i.cart&&i.sel).length;
-  if(view==='list'&&mode==='need'&&nSel){bar.hidden=false;$('#barl').textContent=a.best?`הכי משתלם: ${a.best.store}`:'נבחרו לקנייה';$('#barv').textContent=`${nSel} מוצרים`;$('#barb').textContent='יוצאים לקנות';$('#barb').dataset.act='start';return}
+  $('#bardel').hidden=true;
+  if(view==='list'&&mode==='need'&&nSel){bar.hidden=false;$('#barl').textContent='נבחרו';$('#barv').textContent=`${nSel} מוצרים`;$('#barb').textContent='לרשימת הקניות';$('#barb').dataset.act='start';const bd=$('#bardel');bd.hidden=false;if(!bd.classList.contains('sure'))bd.textContent='מחיקה';return}
   $('#barb').dataset.act='';
   bar.hidden=!a.best;
   if(a.best){$('#barl').textContent='הכי משתלם לרשימה שלך';$('#barv').textContent=a.best.store+(a.gap>0.05?` · חוסך ${money(a.gap)}`:'');$('#barb').textContent='להשוואה'}
@@ -459,7 +463,8 @@ document.addEventListener('click',e=>{
   else if(d.q){const it=items.find(i=>i.id===d.q);if(it){const q=Math.max(1,(it.qty||1)+ +d.d);save('items',{...it,qty:q})}}
   else if(d.del)del('items',d.del);
     else if(d.photo){if(!assets){toast('הוספת תמונות לא זמינה כרגע');return}photoFor=d.photo;$('#pfile').click()}
-  else if(t.id==='barb'&&d.act==='start'){for(const it of items.filter(i=>!i.cart&&i.sel))save('items',{...it,cart:true,sel:false,done:false});mode='shop';render();scrollTo(0,0)}
+  else if(t.id==='bardel'){const sel=items.filter(i=>!i.cart&&i.sel);if(!t.classList.contains('sure')){t.classList.add('sure');t.textContent=`למחוק ${sel.length}?`;clearTimeout(t._t);t._t=setTimeout(()=>{t.classList.remove('sure');t.textContent='מחיקה'},4000)}else{t.classList.remove('sure');clearTimeout(t._t);for(const it of sel)del('items',it.id);toast(`נמחקו ${sel.length} מוצרים`)}}
+  else if(t.id==='barb'&&d.act==='start'){for(const it of items.filter(i=>!i.cart&&i.sel))save('items',{...it,cart:true,sel:false,done:false});mode='shop';render();scrollTo(0,0);toast('המוצרים עברו לרשימת הקניות')}
   else if(t.id==='barb'){if(receipts.length)view='cmp';else view='rec';render();scrollTo(0,0)}
   else if(d.mode){mode=d.mode;view='list';render();scrollTo(0,0)}
   else if(d.sel){const it=items.find(i=>i.id===d.sel);if(it)save('items',{...it,sel:!it.sel})}

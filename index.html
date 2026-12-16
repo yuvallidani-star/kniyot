@@ -464,7 +464,7 @@ document.addEventListener('click',e=>{
   else if(d.del)del('items',d.del);
     else if(d.photo){if(!assets){toast('הוספת תמונות לא זמינה כרגע');return}photoFor=d.photo;$('#pfile').click()}
   else if(t.id==='bardel'){const sel=items.filter(i=>!i.cart&&i.sel);if(!t.classList.contains('sure')){t.classList.add('sure');t.textContent=`למחוק ${sel.length}?`;clearTimeout(t._t);t._t=setTimeout(()=>{t.classList.remove('sure');t.textContent='מחיקה'},4000)}else{t.classList.remove('sure');clearTimeout(t._t);for(const it of sel)del('items',it.id);toast(`נמחקו ${sel.length} מוצרים`)}}
-  else if(t.id==='barb'&&d.act==='start'){for(const it of items.filter(i=>!i.cart&&i.sel))save('items',{...it,cart:true,sel:false,done:false});mode='shop';render();scrollTo(0,0);toast('המוצרים עברו לרשימת הקניות')}
+  else if(t.id==='barb'&&d.act==='start'){const n=items.filter(i=>!i.cart&&i.sel).length;for(const it of items.filter(i=>!i.cart&&i.sel))save('items',{...it,cart:true,sel:false,done:false});render();toast(`${n} מוצרים עברו לרשימת הקניות`)}
   else if(t.id==='barb'){if(receipts.length)view='cmp';else view='rec';render();scrollTo(0,0)}
   else if(d.mode){mode=d.mode;view='list';render();scrollTo(0,0)}
   else if(d.sel){const it=items.find(i=>i.id===d.sel);if(it)save('items',{...it,sel:!it.sel})}

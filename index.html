@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#0f8a45">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="קניות">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <meta name="robots" content="noindex">
 <title>רשימת קניות חכמה</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -196,10 +200,16 @@ textarea{width:100%;min-height:150px;border:1.5px solid var(--line);border-radiu
 {
 const CFG={"apiKey": "AIzaSyCGKNThwsyETa_5aMFyJufnqsOVQgNPaeA", "authDomain": "kniyot-list-6c064.firebaseapp.com", "projectId": "kniyot-list-6c064", "storageBucket": "kniyot-list-6c064.firebasestorage.app", "messagingSenderId": "1004967600177", "appId": "1:1004967600177:web:c40684d7fa0a0258243510"};
 const qs=new URLSearchParams(location.hash.slice(1));
-if(qs.get('k')){try{localStorage.setItem('sl_key',qs.get('k'))}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
-let KEY=null;try{KEY=localStorage.getItem('sl_key')}catch(e){}
+if(qs.get('k')){try{localStorage.setItem('sl_key',qs.get('k'))}catch(e){}}
+let KEY=null;try{KEY=localStorage.getItem('sl_key')}catch(e){}if(!KEY&&qs.get('k'))KEY=qs.get('k');
+/* keep the key in the address so "Add to Home Screen" on iPhone saves the full link */
+if(KEY&&qs.get('k')!==KEY)history.replaceState(null,'',location.pathname+location.search+'#k='+KEY);
+(()=>{const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!ios){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l)}
+  if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))})();
 const gate=(html)=>{const g=document.createElement('div');g.id='gate';g.innerHTML='<div>'+html+'</div>';(document.body?Promise.resolve():new Promise(r=>addEventListener('DOMContentLoaded',r))).then(()=>document.body.append(g));return g};
-if(!KEY||!/^[A-Za-z0-9]{32}$/.test(KEY)){gate('<h1>רשימת קניות</h1><p>כדי להיכנס צריך לפתוח את הקישור המלא ששלחו לך.</p>')}
+if(!KEY||!/^[A-Za-z0-9]{32}$/.test(KEY)){{const g=gate('<h1>רשימת קניות</h1><p>כדי להיכנס צריך לפתוח את הקישור המלא ששלחו לך, או להדביק אותו כאן:</p><input id="gl" dir="ltr" autocomplete="off" spellcheck="false" placeholder="https://..."><button id="glb">כניסה</button>');
+  setTimeout(()=>{document.getElementById('glb').onclick=()=>{const v=document.getElementById('gl').value||'';const m=v.match(/k=([A-Za-z0-9]{32})/)||v.match(/([A-Za-z0-9]{32})/);if(!m)return;try{localStorage.setItem('sl_key',m[1])}catch(e){}location.hash='k='+m[1];location.reload()}},0)}}
 firebase.initializeApp(CFG);
 const fs=firebase.firestore();
 /*EMU*/
